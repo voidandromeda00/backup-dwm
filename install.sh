@@ -4,10 +4,6 @@
 # Se ejecuta de forma LOCAL desde la carpeta clonada de URL_REPO.
 # Uso: chmod +x install.sh && ./install.sh   (NO ejecutar como root)
 # =============================================================================
-
-# ADVERTENCIA: ESTE SCRIPT FUE CREADO CON CLAUDE Y NO SE RECOMIENDA USAR. SU PROPOSITO ES UN SCRIPT QUE AUTOMATIZA LA INSTALACION DE DWM.
-# PUEDE PRESENTAR FALLAS!!!
-
 set -euo pipefail
 
 URL_REPO="https://github.com/voidandromeda00/backup-dwm.git"
@@ -174,17 +170,21 @@ for d in dwm slstatus; do
 done
 
 # --- Sesión para display managers (opcional) ---------------------------------
-if [[ ! -f /usr/share/xsessions/dwm.desktop ]]; then
-    sudo mkdir -p /usr/share/xsessions
-    sudo tee /usr/share/xsessions/dwm.desktop >/dev/null <<'EOF'
+if [[ -f "$DWM_DIR/dwm.sh" ]]; then
+    chmod +x "$DWM_DIR/dwm.sh"
+else
+    warn "No se encontró dwm.sh en $DWM_DIR; la sesión dwm.desktop no funcionará hasta que exista."
+fi
+
+sudo mkdir -p /usr/share/xsessions
+sudo tee /usr/share/xsessions/dwm.desktop >/dev/null <<EOF
 [Desktop Entry]
 Name=dwm
 Comment=Dynamic window manager
-Exec=dwm
+Exec=/home/$USER/.dwm/dwm.sh
 Type=XSession
 EOF
-    ok "Creada sesión /usr/share/xsessions/dwm.desktop"
-fi
+ok "Creada sesión /usr/share/xsessions/dwm.desktop (Exec=/home/$USER/.dwm/dwm.sh)"
 
 # --- NetworkManager ----------------------------------------------------------
 info "Habilitando NetworkManager..."
@@ -193,5 +193,5 @@ sudo systemctl enable NetworkManager || warn "No se pudo habilitar NetworkManage
 # --- Fin ---------------------------------------------------------------------
 echo
 ok "Instalación completada."
-info "Inicia dwm con 'startx' (asegúrate de tener 'exec dwm' en tu ~/.xinitrc) o elige la sesión 'dwm' en tu display manager."
+info "Elige la sesión 'dwm' en tu display manager (ejecuta ~/.dwm/dwm.sh)."
 info "Reinicia para que se apliquen la configuración del touchpad y NetworkManager."
